@@ -143,6 +143,7 @@ export const bunkerGame = {
     teamMode: false,
     supportsPause: true,
     defaultSettings: {
+        maxPlayers: 6,
         speakSeconds: 45,
         discussionSeconds: 150,
         voteSeconds: 60,
@@ -157,6 +158,7 @@ export const bunkerGame = {
         const packs = 'packs' in src ? sanitizeSelectedPacks(src.packs, 400) : (base.packs || []);
         const malfunctionChance = clampInt(src.malfunctionChance ?? base.malfunctionChance, 0, 100, 30);
         return {
+            maxPlayers: clampInt(src.maxPlayers ?? base.maxPlayers, 2, 15, 6),
             speakSeconds: clampInt(src.speakSeconds ?? base.speakSeconds, 15, 180, 45),
             discussionSeconds: clampInt(src.discussionSeconds ?? base.discussionSeconds, 30, 600, 150),
             voteSeconds: clampInt(src.voteSeconds ?? base.voteSeconds, 15, 300, 60),
@@ -168,10 +170,11 @@ export const bunkerGame = {
     },
     validateStart(room) {
         const n = room.players.length;
-        if (n < 6)
-            return `Для «Бункера» нужно минимум 6 игроков (сейчас ${n})`;
-        if (n > 15)
-            return 'В «Бункере» могут играть не более 15 человек';
+        const limit = clampInt(room.settings?.maxPlayers, 2, 15, 6);
+        if (n < limit)
+            return `Нужно игроков: ${n} из ${limit}`;
+        if (n > limit)
+            return `В комнате больше игроков (${n}), чем лимит (${limit})`;
         if (!selectedPackLines(room).length)
             return 'Выберите хотя бы один пак для «Бункера»';
         return null;
