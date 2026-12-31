@@ -1,4 +1,4 @@
-import { BUNKER_BASE_CONTENT, BUNKER_REVEAL_ROUNDS, BUILTIN_PACKS } from '../data/builtin.js';
+import { BUNKER_REVEAL_ROUNDS } from '../data/builtin.js';
 import { addLog, pauseTimer, playerName, resumeTimer } from './common.js';
 import { resolveCloudPack, sanitizeSelectedPacks } from './pool.js';
 import { buildBunkerCards, buildBunkerRoom, collectBunkerContent, pickDisaster, } from './bunkerContent.js';
@@ -11,12 +11,7 @@ function selectedPackLines(room) {
     const selected = room.settings?.packs || [];
     for (const item of selected) {
         let words = [];
-        if (item.kind === 'builtin' && item.id) {
-            const pack = BUILTIN_PACKS.find((p) => p.id === item.id && p.game === 'bunker');
-            if (pack)
-                words = pack.words;
-        }
-        else if (item.kind === 'cloud' && item.id) {
+        if (item.kind === 'cloud' && item.id) {
             const pack = resolveCloudPack(room.hostId, item.id);
             if (pack && pack.game === 'bunker')
                 words = pack.words;
@@ -30,9 +25,14 @@ function selectedPackLines(room) {
     }
     return out;
 }
-/** Собирает контент партии: встроенная база («Классика» + катастрофы) и выбранные паки. */
+/** Пустая база: на сервере нет встроенных паков, весь контент берётся из выбранных паков. */
+export const EMPTY_BUNKER_CONTENT = {
+    disasters: [], sizes: [], descriptions: [], foods: [], inside: [], malfunctions: [], features: [],
+    professions: [], experiences: [], health: [], hobbies: [], phobias: [], inventory: [], specials: [],
+};
+/** Собирает контент партии только из выбранных паков (паки с GitHub/облачные/локальные). */
 export function bunkerContentForRoom(room) {
-    return collectBunkerContent(BUNKER_BASE_CONTENT, selectedPackLines(room));
+    return collectBunkerContent(EMPTY_BUNKER_CONTENT, selectedPackLines(room));
 }
 function currentSpeaker(state) {
     return state.phase === 'speaking' ? (state.order[state.speakerIdx] ?? null) : null;
@@ -172,6 +172,8 @@ export const bunkerGame = {
             return `Для «Бункера» нужно минимум 6 игроков (сейчас ${n})`;
         if (n > 15)
             return 'В «Бункере» могут играть не более 15 человек';
+        if (!selectedPackLines(room).length)
+            return 'Выберите хотя бы один пак для «Бункера»';
         return null;
     },
     init(room, now) {

@@ -1,4 +1,3 @@
-import { BUILTIN_PACKS } from '../data/builtin.js';
 import { cleanText, uniqWords } from '../pure.js';
 let cloudPackResolver = () => null;
 export function setCloudPackResolver(fn) {
@@ -17,7 +16,7 @@ export function sanitizeSelectedPacks(raw, maxLen = 80) {
         if (!item || typeof item !== 'object')
             continue;
         const kind = item.kind;
-        if (kind === 'builtin' || kind === 'cloud') {
+        if (kind === 'cloud') {
             const id = cleanText(item.id, 80);
             if (id)
                 out.push({ kind, id });
@@ -36,12 +35,7 @@ export function sanitizeSelectedPacks(raw, maxLen = 80) {
 export function resolvePool(room, game, selected, maxLen = 80) {
     const raw = [];
     for (const item of selected || []) {
-        if (item.kind === 'builtin') {
-            const pack = BUILTIN_PACKS.find((p) => p.id === item.id && p.game === game);
-            if (pack)
-                raw.push(...pack.words);
-        }
-        else if (item.kind === 'cloud' && item.id) {
+        if (item.kind === 'cloud' && item.id) {
             const pack = cloudPackResolver(room.hostId, item.id);
             if (pack && pack.game === game)
                 raw.push(...pack.words);
@@ -69,8 +63,8 @@ export function describePacks(selected) {
     const names = [];
     for (const p of selected || []) {
         if (p.kind === 'builtin')
-            names.push(BUILTIN_PACKS.find((b) => b.id === p.id)?.name || 'Встроенный пак');
-        else if (p.kind === 'local')
+            continue;
+        if (p.kind === 'local')
             names.push(p.name || 'Мой пак');
         else
             names.push('Облачный пак');

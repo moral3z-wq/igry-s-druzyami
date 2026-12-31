@@ -1,17 +1,15 @@
 import { Router } from 'express';
 import { attachUser, requireAccount } from './auth.js';
-import { BUILTIN_PACKS } from './data/builtin.js';
 import { deletePack, getUserPack, insertPack, listUserPacks, updatePack } from './db.js';
 import { GAME_IDS, sanitizePackInput } from './validate.js';
 export const packsRouter = Router();
 packsRouter.use(attachUser);
-/** Встроенные паки + облачные паки пользователя (для гостя — только встроенные). */
+/** Только облачные паки пользователя: встроенных паков на сервере нет (паки приходят с GitHub или из облака). */
 packsRouter.get('/', (req, res) => {
     const game = String(req.query.game || '');
     const user = req.user;
-    const builtin = BUILTIN_PACKS.filter((p) => !game || p.game === game);
     const cloud = user && user.kind === 'user' ? listUserPacks(user.id).filter((p) => !game || p.game === game) : [];
-    res.json({ builtin, cloud });
+    res.json({ builtin: [], cloud });
 });
 packsRouter.post('/', requireAccount, (req, res) => {
     const user = req.user;

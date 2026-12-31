@@ -4,7 +4,6 @@ import { addLog } from './games/common.js';
 import { autoAssignTeam } from './games/teams.js';
 import { hub } from './hub.js';
 import { bus } from './bus.js';
-import { BUILTIN_PACKS } from './data/builtin.js';
 import { getUserPack } from './db.js';
 import { cleanText, shuffle, uid } from './util.js';
 export class UserError extends Error {
@@ -149,8 +148,8 @@ function packNames(room) {
         if (!p || typeof p !== 'object')
             continue;
         if (p.kind === 'builtin')
-            out.push(BUILTIN_PACKS.find((b) => b.id === p.id && b.game === room.game)?.name || 'Встроенный пак');
-        else if (p.kind === 'cloud')
+            continue;
+        if (p.kind === 'cloud')
             out.push((p.id && getUserPack(room.hostId, p.id)?.name) || 'Облачный пак ведущего');
         else if (p.kind === 'local')
             out.push(p.name || 'Пак ведущего');
@@ -210,9 +209,8 @@ export function createRoom(user, game) {
         throw new UserError('Такой игры пока нет');
     const now = Date.now();
     const settings = mod.sanitizeSettings({ ...mod.defaultSettings });
-    if (!Array.isArray(settings.packs) || !settings.packs.length) {
-        settings.packs = BUILTIN_PACKS.filter((p) => p.game === game).map((p) => ({ kind: 'builtin', id: p.id }));
-    }
+    if (!Array.isArray(settings.packs))
+        settings.packs = [];
     const room = {
         id: uid('room_'), code: makeCode(), game, hostId: user.id, status: 'lobby', settings, state: null,
         players: [], createdAt: now, updatedAt: now, seatCounter: 0, timer: null, hostOfflineSince: null,
