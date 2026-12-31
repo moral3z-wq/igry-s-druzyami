@@ -11,7 +11,7 @@ const engine = require("./engine");
 const store = require("./store");
 
 const PORT = Number(process.env.PORT || 3000);
-const SERVER_VERSION = "2.1.0";
+const SERVER_VERSION = "2.2.0";
 const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_ROOM_PLAYERS = 16;
 
@@ -217,7 +217,7 @@ const publicDir = fs.existsSync(path.join(__dirname, "public", "index.html"))
   : path.join(__dirname, "..");
 
 if (fs.existsSync(path.join(publicDir, "index.html"))) {
-  app.use(express.static(publicDir, { index: "index.html", maxAge: "1h" }));
+  app.use(express.static(publicDir, { index: "index.html", maxAge: "0" }));
   app.get("*", (req, res, next) => {
     if (req.path.startsWith("/api/") || req.path.startsWith("/socket.io")) return next();
     res.sendFile(path.join(publicDir, "index.html"));
