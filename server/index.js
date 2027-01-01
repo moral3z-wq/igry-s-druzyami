@@ -11,7 +11,7 @@ const engine = require("./engine");
 const store = require("./store");
 
 const PORT = Number(process.env.PORT || 3000);
-const SERVER_VERSION = "2.3.0";
+const SERVER_VERSION = "2.4.0";
 const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_ROOM_PLAYERS = 16;
 
