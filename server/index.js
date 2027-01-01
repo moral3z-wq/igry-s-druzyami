@@ -11,7 +11,7 @@ const engine = require("./engine");
 const store = require("./store");
 
 const PORT = Number(process.env.PORT || 3000);
-const SERVER_VERSION = "2.2.0";
+const SERVER_VERSION = "2.3.0";
 const ROOM_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const MAX_ROOM_PLAYERS = 16;
 
@@ -565,9 +565,10 @@ io.on("connection", (socket) => {
       existing.avatar = user.avatar;
     } else {
       if (room.status !== "lobby") throw new RoomError("Игра уже началась");
-      const maxP = room.game === "bunker"
-        ? Math.max(2, Math.min(15, Number(room.settings?.maxPlayers ?? 15)))
-        : MAX_ROOM_PLAYERS;
+      const gDef = engine.GAMES[room.game];
+      const gMin = gDef ? gDef.minPlayers : 2;
+      const gMax = gDef ? gDef.maxPlayers : MAX_ROOM_PLAYERS;
+      const maxP = Math.max(gMin, Math.min(gMax, Number(room.settings?.maxPlayers ?? gMax)));
       if (room.players.length >= maxP) throw new RoomError("Комната заполнена");
       room.players.push({
         userId: user.id,
